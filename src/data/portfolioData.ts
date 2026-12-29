@@ -208,7 +208,7 @@ export const MISSIONS: Mission[] = [
     company: 'WeShare',
     role: 'Founding backend engineer',
     period: 'June 2026 to present',
-    facts: [['20+', 'feature modules'], ['2', 'email providers, with automatic failover'], ['0', 'duplicate sends, by design']],
+    facts: [['20+', 'feature modules'], ['98.63%', 'of 254,844 emails delivered'], ['0', 'duplicate sends, by design']],
     summary: 'Bulk email that never sends twice, never gets lost and protects its own reputation.',
     overview:
       'Sending one email is easy. Sending a campaign to a whole list, exactly once, at a pace the provider allows, while restarts and bounces happen along the way, is a distributed systems problem. I built the product that does it, from scratch.',
@@ -216,7 +216,8 @@ export const MISSIONS: Mission[] = [
     architectureNotes: [
       'Built a queue-based sending pipeline that scales out: one campaign fans out into one retryable job per recipient.',
       'Kept delivery going with AWS SES and automatic SendGrid failover.',
-      'Handled bounces and complaints through signed AWS SNS webhooks that suspend risky accounts automatically.',
+      'Handled bounces and complaints through signed AWS SNS webhooks that suspend risky accounts automatically, so one bad sender never hurts the others.',
+      'Let customers send from their own verified domain, under their own brand.',
       'Built everything a paid SaaS needs: isolated customer accounts, API keys, admin roles, and subscriptions through Stripe and Razorpay.',
       'Added an AI template generator, hosted forms, and Zapier and Make integrations.',
     ],
@@ -238,6 +239,7 @@ export const MISSIONS: Mission[] = [
       ],
       edges: [['camp', 'q'], ['q', 'work'], ['q', 'lim'], ['work', 'ses'], ['work', 'sg']],
     },
+    liveUrl: 'https://mailgennie.com/',
   },
   {
     id: 'pipeline',
@@ -283,14 +285,14 @@ export const MISSIONS: Mission[] = [
     code: 'M-06',
     status: 'WeShare',
     category: 'Platforms & SaaS',
-    title: 'SharedDesk',
+    title: 'ShareDesk',
     tagline: 'CRM built around a shared inbox',
     company: 'WeShare',
     role: 'Founding backend engineer',
     period: 'April to May 2026',
     summary: 'One inbox for the whole team, with every conversation tied to the deal it belongs to.',
     overview:
-      'Sales teams lose deals in the gap between their inbox and their CRM. SharedDesk closes it: connect a shared Gmail mailbox, assign and answer conversations as a team, and move each deal through a pipeline you can shape yourself.',
+      'Sales teams lose deals in the gap between their inbox and their CRM. ShareDesk closes it: connect a shared Gmail mailbox, assign and answer conversations as a team, and move each deal through a pipeline you can shape yourself.',
     stack: ['Node.js', 'Express.js', 'MongoDB', 'Gmail API', 'Google OAuth', 'JWT', 'Swagger', 'Docker', 'Jenkins'],
     architectureNotes: [
       'Went from an empty repository to a working CRM in two months.',
@@ -315,6 +317,7 @@ export const MISSIONS: Mission[] = [
       ],
       edges: [['gm', 'api'], ['team', 'api'], ['api', 'conv'], ['api', 'deal'], ['conv', 'rep'], ['deal', 'rep']],
     },
+    liveUrl: 'https://thesharedesk.com/',
   },
   {
     id: 'helloauto',
@@ -488,7 +491,7 @@ export const CURRENT_ROLE = {
   impact: [
     { result: 'A catalogue AI can talk to', detail: 'Built the MCP server that puts WeShare’s tours and hotels inside ChatGPT, Claude and other assistants.' },
     { result: 'Answers grounded in stock', detail: 'Built retrieval for Ask Iva on MongoDB Atlas Vector Search, with live availability and checkout inside the chat.' },
-    { result: 'Three products, built from scratch', detail: 'MailGennie runs email marketing at scale. SharedDesk turns a team inbox into a CRM. HelloAuto turns a sentence into a working automation.' },
+    { result: 'Three products, built from scratch', detail: 'MailGennie runs email marketing at scale. ShareDesk turns a team inbox into a CRM. HelloAuto turns a sentence into a working automation.' },
     { result: '4GB+ memory spikes, gone', detail: 'Traced Docker crashes to their source and brought production back to steady ground.' },
     { result: 'Three months, not twelve', detail: 'Cut the future availability we store by 75% and automated the clean-up, shrinking the database considerably.' },
   ],

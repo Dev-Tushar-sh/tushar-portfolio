@@ -5,18 +5,19 @@
 <title>Tushar Sharma - Backend Engineer - Resume</title>
 <style>
   /* One column, real text, standard headings and a common font, so applicant tracking systems read it in order. */
-  @page { size: A4; margin: 10.5mm 13mm; }
+  @page { size: A4; margin: 12mm 14mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font: 9.35pt/1.33 Calibri, Arial, sans-serif; color: #111; font-variant-ligatures: none; hyphens: none; }
+  body { font: 10pt/1.36 Calibri, Arial, sans-serif; color: #111; font-variant-ligatures: none; hyphens: none; }
   h1 { font-size: 20pt; line-height: 1.1; }
   .title { font-size: 11pt; font-weight: 700; margin: 1px 0 2px; }
   a { color: inherit; text-decoration: none; }
-  .contact a { display: inline-block; white-space: nowrap; margin-right: 13px; }
+  .contact { font-size: 9.2pt; }
+  .contact a { display: inline-block; white-space: nowrap; margin-right: 11px; }
   .contact svg { width: 10.5px; height: 10.5px; margin-right: 4px; vertical-align: -1.2px; }
-  h2 { font-size: 10.5pt; margin: 7px 0 3px; padding-bottom: 1px; border-bottom: 1px solid #555; }
-  h3 { font-size: 9.7pt; margin-top: 4px; }
+  h2 { font-size: 11.5pt; margin: 10px 0 4px; break-after: avoid; padding-bottom: 1px; border-bottom: 1px solid #555; }
+  h3 { font-size: 10.4pt; margin-top: 7px; break-after: avoid; }
   ul { padding-left: 13px; }
-  li { margin-top: 1.3px; }
+  li { margin-top: 2.2px; break-inside: avoid; }
 </style>
 </head>
 <body>
@@ -31,7 +32,7 @@
 </p>
 
 <h2>Summary</h2>
-<p>Backend Engineer with nearly 3 years of experience building production systems in Node.js, Express.js, TypeScript and MongoDB. Built Retrieval-Augmented Generation (RAG) search, a Model Context Protocol (MCP) server for a live travel marketplace, and three SaaS products from scratch. Experienced in REST APIs, message queues, payments, third-party integrations, AWS and CI/CD.</p>
+<p>Backend Engineer with nearly 3 years of experience building production systems in Node.js, Express.js, TypeScript and MongoDB. Built Retrieval-Augmented Generation (RAG) search, a Model Context Protocol (MCP) server for a live travel marketplace, and three SaaS products from scratch, including an email platform that has delivered over 251,000 emails at a 98.63% delivery rate. Experienced in REST APIs, message queues, payments, third-party integrations, AWS and CI/CD.</p>
 
 <h2>Skills</h2>
 <p><b>Languages:</b> JavaScript, TypeScript, Python, C++, SQL</p>
@@ -48,36 +49,47 @@
 <ul>
 <li>Designed and built a production MCP server in TypeScript that makes WeShare's catalogue of thousands of tours, activities and hotels searchable from AI assistants including ChatGPT and Claude, backed by 273 unit tests.</li>
 <li>Implemented semantic search without a framework: OpenAI embeddings, filtered MongoDB Atlas Vector Search, ranking and deduplication, with interactive product cards rendered inside ChatGPT.</li>
-<li>Built the RAG backend of Ask Iva (weshareplan.com), an AI trip planner with real-time availability checks and in-chat checkout.</li>
-<li>Built the Apache Airflow embedding pipelines for experiences and hotels that supply AI search.</li>
+<li>Built the RAG backend of Ask Iva (<a href="https://weshareplan.com">weshareplan.com</a>), an AI trip planner that holds a full conversation, checks real-time availability, replaces options that are sold out and completes checkout inside the chat.</li>
+<li>Built the Apache Airflow embedding pipelines for experiences and hotels that supply AI search, re-embedding a product only when its content changes to keep OpenAI costs down.</li>
 </ul>
-<h3>Travel booking platform (weshare.pro)</h3>
+<h3>Travel booking platform (<a href="https://weshare.pro">weshare.pro</a>)</h3>
 <ul>
 <li>Built the booking flow customers pay through (cart, orders, Stripe checkout) and a rating and review system with admin analytics.</li>
 <li>Built a real-time WhatsApp chat dashboard for clients and agents using WebSockets.</li>
 <li>Resolved Docker infrastructure crashes, eliminating 4GB+ memory spikes and stabilising deployments.</li>
 <li>Cut the stored availability window by 75%, from 12 months to 3, shrinking the database, while keeping four global supplier APIs in sync.</li>
 <li>Optimised Elasticsearch search and availability APIs to reduce query latency; added monitoring with Grafana, Elastic APM and Metricbeat.</li>
+<li>Automated customer re-engagement with marketing, recently browsed and review-request emails, and automated sitemap submission to Google Search Console for SEO.</li>
 </ul>
-<h3>MailGennie, email marketing SaaS | Founding Backend Engineer | June 2026 - Present</h3>
+<h3>SaaS products</h3>
+<p>MailGennie, ShareDesk and HelloAuto are WeShare products, being brought together under MrGennie, its common platform.</p>
+<h3>MailGennie, email marketing SaaS | Founding Backend Engineer | June 2026 - Present | <a href="https://mailgennie.com">mailgennie.com</a></h3>
 <ul>
-<li>Built the product from scratch around a horizontally scalable sending pipeline with BullMQ and Redis: idempotent job per recipient, distributed rate limiting, retries and an atomic claim that prevents duplicate sends.</li>
-<li>Implemented AWS SES delivery with automatic SendGrid failover, and AWS SNS bounce handling that suspends risky accounts.</li>
-<li>Built multi-tenant data isolation, Google OAuth, RBAC, API keys, and Stripe and Razorpay subscription billing across 20+ modules.</li>
+<li>Built a multi-tenant email marketing platform from scratch where businesses import contacts from CSV and Excel, target audiences, design or AI-generate templates, schedule campaigns and track opens, clicks, bounces and unsubscribes.</li>
+<li><b>Reached a 98.63% delivery rate:</b> 251,345 of 254,844 emails delivered, with only 1.37% undelivered.</li>
+<li><b>Protected every customer's sender reputation:</b> tenants are isolated, bounces and spam complaints are tracked per account through signed AWS SNS webhooks, and risky senders are suspended automatically, so one bad sender does not affect the others.</li>
+<li>Enabled customers to verify and send from their own domain, with guided SPF, DKIM and DMARC setup, so campaigns go out under their own brand.</li>
+<li>Engineered a horizontally scalable sending pipeline with BullMQ and Redis: one idempotent job per recipient, distributed rate limiting, automatic retries and an atomic claim that prevents duplicate sends.</li>
+<li>Kept campaigns moving through failures with AWS SES delivery, automatic SendGrid failover, and recovery jobs that rescue stuck or lost schedules.</li>
+<li>Built the SaaS layer across 20+ modules: Google OAuth, RBAC, API keys, Zapier and Make integrations, and Stripe and Razorpay subscriptions with plans from free up to 2 million emails a month.</li>
 </ul>
-<h3>SharedDesk, shared inbox CRM | Founding Backend Engineer | April 2026 - May 2026</h3>
+<h3>ShareDesk, shared inbox CRM | Founding Backend Engineer | April 2026 - May 2026 | <a href="https://thesharedesk.com/">thesharedesk.com</a></h3>
 <ul>
-<li>Built a CRM from scratch in two months that turns shared Gmail mailboxes into one team workspace, where conversations are assigned, answered and tied to deals in a custom sales pipeline (Gmail API, Google OAuth 2.0).</li>
+<li>Built a CRM from scratch in two months that turns shared Gmail mailboxes into one team workspace, where conversations are assigned, answered and discussed through private internal notes (Gmail API, Google OAuth 2.0).</li>
+<li>Connected every conversation to its customer and deal, with statuses, tags and a sales pipeline in board and table views whose stages each team can configure without a code release.</li>
+<li>Gave managers dashboards and reports covering the pipeline and team workload, and secured access with JWT, rate limiting and three roles: administrator, manager and sales agent.</li>
 </ul>
-<h3>HelloAuto, AI workflow automation | Lead Backend Engineer | July 2025 - October 2025</h3>
+<h3>HelloAuto, AI workflow automation | Lead Backend Engineer | July 2025 - October 2025 | <a href="https://helloauto.ai">helloauto.ai</a></h3>
 <ul>
-<li>Built an AI automation platform from scratch: users describe a task in chat, OpenAI turns it into a multi-step workflow, and it sends personalised SMS and email from Excel and CSV data (Twilio, AWS S3).</li>
+<li>Built a no-code AI automation platform from scratch for non-technical businesses: users describe a task in plain English, and OpenAI turns the conversation into a multi-step workflow and writes the message copy.</li>
+<li>Built the workflow engine behind it, with triggers, conditions, data steps and actions linked as a graph, and a recorded history of every run.</li>
+<li>Delivered personalised bulk SMS and email from uploaded Excel and CSV files, using Twilio, AWS S3 and automatic column extraction.</li>
 </ul>
 
 <h2>Projects</h2>
 <ul>
-<li><b>VAIDA, Virtual AI Desktop Assistant</b> (Python, OpenAI API, machine learning): voice assistant with speech recognition and facial recognition that opens apps, sends email and searches the web.</li>
-<li><b>Movie Recommender System</b> (Python, Scikit-learn, Pandas, NLP, Streamlit): content-based recommendation engine with a web interface.</li>
+<li><b>VAIDA, Virtual AI Desktop Assistant</b> (Python, OpenAI API, machine learning): voice-controlled desktop assistant that combines speech recognition, GPT language understanding and text-to-speech. It recognises known users by face, opens apps, sends email, translates and searches the web.</li>
+<li><b>Movie Recommender System</b> (Python, Scikit-learn, Pandas, NLP, Streamlit): content-based recommendation engine that compares film descriptions and genres to suggest similar titles, shipped as an interactive web app.</li>
 </ul>
 
 <h2>Education</h2>
@@ -85,6 +97,6 @@
 <p>University College of Engineering and Technology, Bikaner Technical University (BTU), Bikaner</p>
 
 <h2>Interests</h2>
-<p>Distance running (10K in under 60 min, 5K in 28 min), daily badminton</p>
+<p>Marathon running (10K Sub - 60 min, 5K Sub - 30 min, Half Marathon), Badminton</p>
 </body>
 </html>
