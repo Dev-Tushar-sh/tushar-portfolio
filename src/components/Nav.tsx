@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { PROFILE } from '../data/portfolioData';
 import { asset, lockScroll } from '../lib/scroll';
 import { play, useSound } from '../lib/sound';
 import { ORBIT } from './ui';
@@ -65,7 +66,7 @@ export default function Nav() {
     >
       <div className="wrap flex h-[72px] items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <a href="#home" className="flex items-center gap-3">
-          <span className="font-display text-[1.7rem] leading-none tracking-wide whitespace-nowrap text-signal">T // Systems</span>
+          <span className="font-display text-[1.7rem] leading-none tracking-wide whitespace-nowrap text-signal">{PROFILE.fullName}</span>
           <span className="hidden rounded-full border border-signal/35 px-2.5 py-1 text-xs font-medium text-signal sm:block lg:hidden xl:block">Backend</span>
         </a>
 

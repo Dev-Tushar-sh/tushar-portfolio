@@ -1,18 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import MissionModal from './MissionModal';
 import Saturn from './Saturn';
 import { CURRENT_ROLE, MISSIONS, type Mission } from '../data/portfolioData';
 import { play } from '../lib/sound';
 
+const WIDE = window.matchMedia('(min-width: 1024px)');
+const onWide = (tell: () => void) => { WIDE.addEventListener('change', tell); return () => WIDE.removeEventListener('change', tell); };
+
 /** Current job. The product list fills itself from every mission marked with this company. */
 export default function OnDuty() {
   const products = MISSIONS.filter((m) => m.company === CURRENT_ROLE.company);
+  const wide = useSyncExternalStore(onWide, () => WIDE.matches);
   const [open, setOpen] = useState<Mission | null>(null);
   const close = useCallback(() => { play('back'); setOpen(null); }, []);
   return (
     <section id="on-duty" aria-labelledby="on-duty-title" className="relative overflow-x-clip pt-28 sm:pt-36">
-      <Saturn className="left-[max(-21%,-302px)] bottom-[calc(-9%-90px)] hidden w-[74%] max-w-[1066px] lg:block" />
+      {wide && <Saturn className="left-[max(-21%,-302px)] bottom-[calc(-9%-90px)] w-[74%] max-w-[1066px]" />}
       <div className="wrap relative grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
         <div className="relative z-20 self-start">
           <p className="flex items-center gap-3 text-sm font-medium text-signal">
@@ -37,6 +41,13 @@ export default function OnDuty() {
             ))}
           </ul>
         </div>
+
+        {/* Phones and tablets have no empty side to fill, so there Saturn gets a place of its own. */}
+        {!wide && (
+          <div className="relative -my-6 aspect-[2.95/1.9] sm:mx-auto sm:w-[86%]">
+            <Saturn className="inset-x-[-9%] top-1/2 -translate-y-1/2" />
+          </div>
+        )}
 
         <dl className="divide-y divide-white/10 border-y border-white/10">
           {CURRENT_ROLE.impact.map((i) => (

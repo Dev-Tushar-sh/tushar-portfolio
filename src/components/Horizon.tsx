@@ -110,7 +110,7 @@ export function Console({ busy, onJump }: { busy: boolean; onJump: (next: number
           <motion.span
             key={label}
             aria-hidden="true"
-            className="absolute bottom-[calc(100%+4px)] left-0 whitespace-nowrap rounded-md border border-white/15 bg-void/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm"
+            className="console-label absolute bottom-[calc(100%+4px)] left-0 whitespace-nowrap rounded-md border border-white/15 bg-void/80 px-2.5 py-1.5 text-xs font-medium backdrop-blur-sm"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}

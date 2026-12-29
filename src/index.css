@@ -123,7 +123,7 @@
   }
   @media (max-aspect-ratio: 4/5) {
     .stage { --ratio: 0.6; }
-    .hero-stage { --char-x: 64%; --char-foot: 9.5%; --char-h: 25.5%; min-height: 820px; }
+    .hero-stage { --char-x: 64%; --char-foot: 9.5%; --char-h: 25.5%; min-height: 520px; }
   }
   .character {
     position: absolute;
@@ -362,4 +362,24 @@
 @keyframes adrift {
   from { transform: translate(-6px, 5px) rotate(-5deg); }
   to { transform: translate(7px, -8px) rotate(6deg); }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  /* Phones lose a lot of height to the browser's own bars. Tighten the text so he still fits, feet and all.
+     The stage is measured, not the window, so nothing jumps when those bars slide away. */
+  @container (height < 800px) {
+    .hero-text { padding-top: 78px; }
+    .hero-text h1 { font-size: clamp(5rem, min(31vw, 15.5cqh), 7.75rem); margin-top: 2px; }
+    .hero-text .hero-lead { margin-top: 6px; font-size: 1.2rem; }
+    .hero-text .hero-intro { margin-top: 8px; font-size: 0.9375rem; line-height: 1.45; }
+    .hero-text .hero-actions { margin-top: 12px; }
+    .hero-text .hero-actions .btn { min-height: 44px; padding-block: 0; }
+  }
+  @container (height < 625px) { .hero-text .hero-intro { display: none; } }
+}
+
+/* Phones: everything a touch smaller, and the console's label kept inside the screen. */
+@media (max-width: 639px) {
+  html { font-size: 93.75%; }
+  .console-label { left: auto; right: -40px; }
 }

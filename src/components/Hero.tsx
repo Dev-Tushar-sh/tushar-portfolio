@@ -156,7 +156,7 @@ export default function Hero() {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-void to-transparent" />
 
-      <motion.div style={{ y: textY, opacity: textFade }} className="pointer-events-none relative flex h-full flex-col pt-24 landscape:justify-center landscape:pb-24 landscape:pt-16">
+      <motion.div style={{ y: textY, opacity: textFade }} className="hero-text pointer-events-none relative flex h-full flex-col pt-24 landscape:justify-center landscape:pb-24 landscape:pt-16">
         <div className="wrap *:pointer-events-auto">
           <motion.p {...rise(0.35)} className="text-sm font-semibold uppercase tracking-[0.14em] text-signal">
             {PROFILE.eyebrow}
@@ -175,14 +175,14 @@ export default function Hero() {
               </motion.span>
             ))}
           </h1>
-          <motion.p {...rise(0.95)} className="mt-3 text-[clamp(1.3rem,2.1vw,1.95rem)] font-semibold leading-tight tracking-[-0.01em]">
+          <motion.p {...rise(0.95)} className="hero-lead mt-3 text-[clamp(1.3rem,2.1vw,1.95rem)] font-semibold leading-tight tracking-[-0.01em]">
             {PROFILE.subtitle}
           </motion.p>
           <motion.p {...rise(1.05)} className="text-[clamp(1.05rem,1.6vw,1.45rem)] leading-snug text-signal">{PROFILE.strip}</motion.p>
           <motion.p {...rise(1.15)} className="hero-intro mt-4 max-w-[46ch] leading-relaxed text-ink/80 sm:text-lg">
             {PROFILE.intro}
           </motion.p>
-          <motion.div {...rise(1.25)} className="mt-6 flex w-fit flex-wrap gap-2 sm:gap-3">
+          <motion.div {...rise(1.25)} className="hero-actions mt-6 flex w-fit flex-wrap gap-2 sm:gap-3">
             <a href="#missions" className="btn btn-solid max-sm:px-3.5 max-[385px]:px-2.5! max-[385px]:gap-2 max-sm:text-[0.9rem]"><Play size={17} fill="currentColor" /> Explore missions</a>
             <a href={asset(PROFILE.resume)} target="_blank" rel="noreferrer" className="btn btn-glass max-sm:px-3.5 max-[385px]:px-2.5! max-[385px]:gap-2 max-sm:text-[0.9rem]"><Download size={17} /> View resume</a>
           </motion.div>
