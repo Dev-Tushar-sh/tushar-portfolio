@@ -1,68 +1,365 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #05060a;
+  --color-surface: #0c0e14;
+  --color-ink: #f5f7fa;
+  --color-muted: #98a2af;
+  --color-signal: #f0523f;
+  --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @layer base {
-  :root {
-    --background: 220 13% 15%;
-    --foreground: 0 0% 98%;
-    --card: 220 10% 20%;
-    --card-foreground: 0 0% 98%;
-    --popover: 220 10% 20%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 220 10% 15%;
-    --secondary: 220 10% 25%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 220 10% 30%;
-    --muted-foreground: 220 5% 70%;
-    --accent: 180 100% 35%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 220 10% 25%;
-    --input: 220 10% 25%;
-    --ring: 180 100% 35%;
-    --radius: 0.5rem;
-  }
-
-  * {
-    @apply border-border selection:bg-accent/20 selection:text-foreground;
-  }
-
-  body {
-    @apply bg-background text-foreground antialiased overflow-x-hidden;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
-  }
-
   html {
-    @apply scroll-smooth;
+    background: var(--color-void);
+    color: var(--color-ink);
+    color-scheme: dark;
+    scroll-padding-top: 72px;
+    --gutter: max(clamp(20px, 3.4vw, 56px), calc((100vw - 1400px) / 2 + clamp(20px, 3.4vw, 56px)));
+  }
+  /* The accent follows the view chosen on the deck's control screen. The page itself stays dark. */
+  html[data-view='aurora'] { --color-signal: #5fd6a0; }
+  html[data-view='red'] { --color-signal: #ee9560; }
+  html[data-view='rings'] { --color-signal: #e4c78c; }
+  html[data-view='blackhole'] { --color-signal: #ffab4a; }
+  html.locked { overflow: hidden; }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  button { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid #ffd9b0;
+    outline-offset: 4px;
+  }
+  ::selection { background: var(--color-signal); color: #05060a; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 3.4vw, 56px);
+}
+
+@utility glass {
+  background: rgb(23 25 31 / 0.82); /* a tint, not a blur: blurring a moving sky is slow */
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -60px;
+    left: 20px;
+    z-index: 60;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: white;
+    color: black;
+  }
+  .skip-link:focus { top: 14px; }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 10px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition: background-color 0.25s, border-color 0.25s, transform 0.25s var(--ease-orbit);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-solid { background: white; color: var(--color-void); }
+  .btn-solid:hover { background: #ffe4c7; }
+  .btn-glass { background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.14); backdrop-filter: blur(14px); }
+  .btn-glass:hover { background: rgb(255 255 255 / 0.13); border-color: rgb(255 255 255 / 0.28); }
+
+  /*
+   * Scenes: the image box always covers its stage and is pinned to one edge, so
+   * anything placed inside it with percentages (the character, the orbit tags)
+   * stays glued to the artwork at every screen size.
+   */
+  .stage {
+    --ratio: 2;
+    container-type: size;
+    overflow: clip; /* hidden would still let focus scroll the scene sideways */
+  }
+  .scene {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: max(100cqw, calc(100cqh * var(--ratio)));
+    aspect-ratio: var(--ratio);
+  }
+  .scene img.plate { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .hero-stage {
+    --char-x: 83%;
+    --char-foot: 12.6%;
+    --char-h: 37%;
+    min-height: 640px;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .stage { --ratio: 0.6; }
+    .hero-stage { --char-x: 64%; --char-foot: 9.5%; --char-h: 25.5%; min-height: 820px; }
+  }
+  .character {
+    position: absolute;
+    left: var(--char-x);
+    bottom: var(--char-foot);
+    height: var(--char-h);
+    aspect-ratio: 1068 / 2120;
+    transform: translateX(-50%);
+    border-radius: 24px;
+  }
+  .character img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: brightness(0.9) contrast(1.03);
+    opacity: 0;
+  }
+  .character img.on { opacity: 1; }
+  /* He turns on the spot: one pose narrows and leaves before the other appears, so both are never visible. */
+  .character img.off { animation: turn-away 0.16s ease-in both; }
+  .character img.turn { animation: turn-in 0.3s var(--ease-orbit) 0.16s both; }
+
+  /* Hero stars and meteors stay above the painted horizon. */
+  .above-earth { clip-path: polygon(0 0, 100% 0, 100% 55%, 84% 58.5%, 75% 61%, 67% 64.5%, 60% 70%, 52% 79%, 45% 88%, 36% 99%, 0 100%); }
+  @media (max-aspect-ratio: 4/5) {
+    .above-earth { clip-path: polygon(0 0, 100% 0, 100% 65%, 75% 67.5%, 50% 70.5%, 30% 76%, 15% 81.5%, 0 87.5%); }
+  }
+  /* Ringed giant: stars and meteors pass behind the rings. */
+  html[data-view='rings'] .above-earth { clip-path: polygon(0 0, 80% 0, 75% 22%, 71.5% 44%, 69% 64%, 60% 70%, 52% 79%, 45% 88%, 36% 99%, 0 100%); }
+  @media (max-aspect-ratio: 4/5) {
+    html[data-view='rings'] .above-earth { clip-path: polygon(0 0, 100% 0, 100% 33%, 85% 46%, 73% 59%, 65% 68.5%, 50% 70.5%, 30% 76%, 15% 81.5%, 0 87.5%); }
+  }
+  /* Event horizon: nothing drifts in front of the black hole. */
+  html[data-view='blackhole'] .above-earth { clip-path: polygon(0 0, 100% 0, 100% 46%, 84% 49%, 79% 41%, 71.5% 37%, 63% 41%, 57.7% 50%, 55% 64%, 51% 75%, 41% 85%, 35% 95%, 33% 100%, 0 100%); }
+  @media (max-aspect-ratio: 4/5) {
+    html[data-view='blackhole'] .above-earth { clip-path: polygon(0 0, 100% 0, 100% 66%, 74% 66%, 67% 62.5%, 53% 60%, 38% 62.5%, 28% 69%, 24% 76%, 13% 82%, 0 88%); }
+  }
+  /* The rings are bright, so quiet them where text sits on top. */
+  .ring-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(5 6 10 / 0.86), rgb(5 6 10 / 0.6) 9%, transparent 24%);
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  @media (max-aspect-ratio: 4/5) { .ring-shade { background: linear-gradient(to bottom, rgb(5 6 10 / 0.72) 54%, transparent 66%); } }
+  html[data-view='rings'] .ring-shade { opacity: 1; }
+  /* On squarer screens the black hole reaches the text, so shade the text side of the window. */
+  @media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+    .hero-intro { max-width: 33ch !important; }
+    html[data-view='blackhole'] .ring-shade {
+      opacity: 1;
+      background: linear-gradient(to right, rgb(5 6 10 / 0.8) calc(100% - 66cqw), transparent calc(100% - 42cqw));
+    }
+  }
+  .arriving { animation: arrive 1.5s ease-in-out both; }
+
+  .console {
+    --x: 89.8%;
+    --y: 76%;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: max(3.6%, 48px);
+    height: max(9%, 56px);
+    transform: translate(-50%, -50%);
+    border-radius: 10px;
+  }
+  @media (max-aspect-ratio: 4/5) { .console { --x: 77.2%; --y: 82.8%; } }
+  .screen-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.6; transition: opacity 0.3s; }
+  .screen-light svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: console-glow 2.8s ease-in-out infinite; }
+  .screen-light .tall { display: none; }
+  @media (max-aspect-ratio: 4/5) {
+    .screen-light .tall { display: block; }
+    .screen-light .wide { display: none; }
+  }
+  .console:hover + .screen-light, .console:focus-visible + .screen-light, .screen-light.busy { opacity: 1; }
+  .console:hover + .screen-light svg, .console:focus-visible + .screen-light svg { animation: none; }
+  .screen-light.busy svg { animation-duration: 0.35s; }
+
+  .hero-tag {
+    --w: calc(max(100cqw, 100cqh * var(--ratio)) / 100);
+    --h: calc(var(--w) / var(--ratio));
+    animation: along-orbit 14s linear infinite alternate;
+  }
+
+  /* Card pictures dissolve into the sky instead of ending at an edge. */
+  .melt { mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 35%, transparent 98%); }
+
+  .twinkle-soft { animation: twinkle-soft 4.5s ease-in-out infinite; }
+  .side-scroll { cursor: grab; }
+  .side-scroll.dragging, .side-scroll.dragging * { cursor: grabbing; user-select: none; }
+  @media (pointer: coarse) {
+    .side-scroll { scroll-snap-type: x proximity; }
+  }
+  .ping { animation: ping-soft 2.6s ease-out infinite; }
+
+  /* No box: each card floats on its own small nebula, which thins out before it reaches an edge. */
+  .mission-card { isolation: isolate; }
+  .mission-card::before, .mission-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .mission-card::before {
+    inset: -16px -34px;
+    background: radial-gradient(ellipse at 40% 45%, rgb(var(--tint) / 1), rgb(var(--tint) / 0.55) 60%), #000;
+    filter: brightness(1.5) saturate(1.15);
+    mask-image: url('/assets/nebula.webp'), radial-gradient(ellipse 50% 50% at 50% 50%, #000 30%, transparent);
+    mask-size: 190% 190%, 100% 100%;
+    mask-position: var(--cloud, 40% 50%), 0 0;
+    mask-composite: intersect;
+    opacity: 0.85;
+    transition: opacity 0.5s;
+  }
+  li:nth-child(3n + 2) > .mission-card { --cloud: 62% 42%; }
+  li:nth-child(3n) > .mission-card { --cloud: 30% 62%; }
+  .mission-card:hover::before { opacity: 1; }
+  .mission-card::after {
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent);
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.15), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .mission-card:hover::after { opacity: 1; }
+}
+
+@keyframes twinkle-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes arrive {
+  0%, 30% { opacity: 0; }
+  75%, 100% { opacity: 1; }
+}
+@keyframes console-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes turn-away {
+  from { opacity: 1; transform: none; }
+  99% { opacity: 1; }
+  to { opacity: 0; transform: scaleX(0.3); filter: brightness(0.7) blur(2px); }
+}
+@keyframes turn-in {
+  from { opacity: 0; transform: scaleX(0.3); filter: brightness(0.7) blur(2px); }
+  1% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes along-orbit {
+  0% { transform: none; animation-timing-function: ease-in; }
+  50% { transform: translate(calc(var(--x1) * var(--w)), calc(var(--y1) * var(--h))); animation-timing-function: ease-out; }
+  100% { transform: translate(calc(var(--x2) * var(--w)), calc(var(--y2) * var(--h))); }
+}
+@keyframes flame {
+  0%, 100% { scale: 1 0.86; }
+  50% { scale: 0.94 1.1; }
+}
+@keyframes ping-soft {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
-@layer utilities {
-  .scrollbar-none {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+/* Hero satellite: follows one of the orbit lines painted in the artwork */
+.satellite {
+  offset-path: path('M365 1215 C700 1010 1040 890 1375 757 S1800 625 2125 550 S2420 505 2620 486');
+  offset-rotate: auto;
+  animation: satellite 26s linear infinite;
+}
+@keyframes satellite {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
 
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
-  }
+/* Rocket at the end of the page */
+.rocket { animation: hover-bob 3.6s ease-in-out infinite; }
+.flame { transform-origin: 50% 0; animation: flame 0.16s linear infinite; }
+/* Three colours in one flame: cyan with a blue tail at rest. On launch it burns blue, cyan, then aurora green, and the tail follows a beat later. */
+.burn { stop-color: #22ccff; }
+.burn.tail { stop-color: #2f7bff; }
+.launched .burn { animation: burn 3.8s linear both; }
+.launched .burn.tail { animation-name: burn-tail; }
+.cruising .burn { animation: burn-loop 2.4s linear infinite; }
+.cruising .burn.tail { animation-delay: -1.6s; }
+@keyframes burn-loop {
+  0%, 100% { stop-color: #3dffa8; }
+  33% { stop-color: #2f7bff; }
+  66% { stop-color: #19e3ff; }
+}
+@keyframes burn {
+  0% { stop-color: #22ccff; }
+  8%, 18% { stop-color: #2f7bff; }
+  32%, 42% { stop-color: #19e3ff; }
+  56%, 100% { stop-color: #3dffa8; }
+}
+@keyframes burn-tail {
+  0%, 26% { stop-color: #2f7bff; }
+  46%, 58% { stop-color: #19e3ff; }
+  78%, 100% { stop-color: #2f7bff; }
+}
+@keyframes hover-bob {
+  50% { transform: translateY(-7px); }
+}
 
-  .text-gradient {
-    @apply bg-gradient-to-br from-accent via-accent/80 to-white/90 bg-clip-text text-transparent;
-  }
+/* The name of a region in the skill galaxy: it takes on the region's glow when you point at it. */
+.region { text-shadow: 0 0 8px #05060a, 0 0 3px #05060a, 0 0 20px #05060a, 0 0 32px #05060a; }
+.region .name { transition: color 0.35s, text-shadow 0.35s; }
+.region:is(:hover, :focus-visible) .name { color: color-mix(in srgb, rgb(var(--glow)) 45%, #fff); text-shadow: 0 0 8px #05060a, 0 0 26px rgb(var(--glow) / 0.9); }
+.region:focus-visible { outline: none; }
+.region:focus-visible .name { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
-  .glass-card {
-    @apply backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg;
-  }
+/* A soft pool of dark behind a sun's name, so it reads over any part of the galaxy. */
+.readable { position: relative; isolation: isolate; }
+.readable::before {
+  content: '';
+  position: absolute;
+  inset: -14px -30px;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(5 6 10 / 0.78), rgb(5 6 10 / 0.5) 45%, transparent);
+}
 
-  .section-spacing {
-    @apply py-16 md:py-24;
-  }
-
-  .nav-link {
-    @apply relative text-foreground/80 hover:text-foreground transition-colors duration-200 before:content-[''] before:absolute before:bottom-0 before:right-0 before:w-0 before:h-0.5 before:bg-accent before:transition-all before:duration-300 hover:before:w-full;
-  }
+/* Things to touch in the sky */
+.aim, .aim *, .aim-hero, .aim-hero * { cursor: crosshair !important; }
+.adrift { animation: adrift var(--t, 9s) ease-in-out infinite alternate; }
+@keyframes adrift {
+  from { transform: translate(-6px, 5px) rotate(-5deg); }
+  to { transform: translate(7px, -8px) rotate(6deg); }
 }
